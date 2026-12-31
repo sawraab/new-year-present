@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A New Year's Present</title>
+
+  <!-- Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (editorial serif) & Inter (clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       BASE & DREAMY SUNSET-TO-MIDNIGHT BACKGROUND
+       ===================================================================== */
+    :root {
+      --twilight: #141026;
+      --dusk: #2b193d;
+      --dusty-rose: #6e3552;
+      --tangerine: #d97a4a;
+      --amber: #f2b47e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      color: #fff6f0;
+      background: linear-gradient(
+        175deg,
+        #0f0c20 0%,
+        #1e1635 28%,
+        #422245 55%,
+        #8a3f53 76%,
+        #cf6f4b 92%,
+        #eca972 100%
+      );
+      background-size: 100% 100%;
+      user-select: none;
+    }
+
+    /* Soft ambient glow overlay that shifts subtly */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 80%, rgba(242, 166, 90, 0.24), transparent 50%),
+        radial-gradient(circle at 82% 72%, rgba(217, 107, 128, 0.22), transparent 48%),
+        radial-gradient(circle at 50% 25%, rgba(120, 90, 180, 0.16), transparent 55%);
+      animation: breatheGlow 10s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes breatheGlow {
+      0%   { opacity: 0.75; transform: scale(1); }
+      100% { opacity: 1;    transform: scale(1.06); }
+    }
+
+    /* Fullscreen interactive particle canvas */
+    #magic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       LIVE COUNTDOWN TIMER
+       ===================================================================== */
+    .countdown-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      text-align: center;
+    }
+
+    .countdown-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 228, 204, 0.72);
+      margin-bottom: 0.65rem;
+    }
+
+    .countdown-grid {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.5rem, 2.2vw, 1rem);
+      padding: 0.65rem 1.25rem;
+      border-radius: 9999px;
+      background: rgba(24, 15, 38, 0.36);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 224, 200, 0.2);
+      box-shadow: 0 0 28px rgba(242, 166, 100, 0.16);
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: clamp(2.1rem, 8vw, 2.8rem);
+    }
+
+    .time-value {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 600;
+      line-height: 1;
+      color: #ffe2c6;
+      text-shadow: 0 0 14px rgba(242, 166, 100, 0.45);
+    }
+
+    .time-unit {
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 200, 0.62);
+      margin-top: 0.2rem;
+    }
+
+    .time-sep {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.3rem;
+      color: rgba(255, 208, 170, 0.45);
+      transform: translateY(-0.35rem);
+    }
+
+    .countdown-complete {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      color: #ffd9b3;
+      text-shadow: 0 0 22px rgba(247, 168, 104, 0.6);
+      letter-spacing: 0.03em;
+    }
+
+    /* =====================================================================
+       INITIAL PROMPT BUTTON
+       ===================================================================== */
+    #intro-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 1.5rem;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.9s ease;
+    }
+
+    #intro-stage.hidden-stage {
+      opacity: 0;
+      transform: scale(0.94) translateY(-10px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gift-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1.15rem 2.25rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 226, 204, 0.45);
+      background: linear-gradient(
+        135deg,
+        rgba(255, 240, 230, 0.16) 0%,
+        rgba(242, 166, 115, 0.18) 100%
+      );
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff8f2;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.22rem, 3.2vw, 1.6rem);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow:
+        0 0 32px rgba(242, 166, 100, 0.32),
+        0 10px 35px rgba(15, 10, 30, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      animation: floatPulse 3.6s ease-in-out infinite;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .gift-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      border-color: rgba(255, 235, 215, 0.8);
+      box-shadow:
+        0 0 46px rgba(255, 179, 115, 0.55),
+        0 14px 40px rgba(15, 10, 30, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .gift-btn:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes floatPulse {
+      0%, 100% {
+        transform: translateY(0px);
+        box-shadow:
+          0 0 28px rgba(242, 166, 100, 0.28),
+          0 10px 30px rgba(15, 10, 30, 0.42),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      50% {
+        transform: translateY(-7px);
+        box-shadow:
+          0 0 44px rgba(255, 174, 130, 0.5),
+          0 16px 38px rgba(15, 10, 30, 0.48),
+          inset 0 1px 0 rgba(255, 255, 255, 0.48);
+      }
+    }
+
+    .sparkle-icon {
+      display: inline-flex;
+      animation: twinkleIcon 2.4s ease-in-out infinite;
+    }
+
+    @keyframes twinkleIcon {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+      50%      { transform: scale(1.22) rotate(12deg); opacity: 1; }
+    }
+
+    /* =====================================================================
+       REVEALED GLASSMORPHIC LETTER CARD
+       ===================================================================== */
+    #letter-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+      padding: 1.1rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(22px) scale(0.97);
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+                  transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+                  visibility 1.1s ease 0.2s;
+    }
+
+    #letter-stage.revealed {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-card {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      max-height: 78vh;
+      overflow-y: auto;
+      padding: clamp(1.6rem, 4.2vw, 2.75rem) clamp(1.35rem, 4.2vw, 3rem);
+      border-radius: 28px;
+      background: linear-gradient(
+        155deg,
+        rgba(28, 18, 42, 0.58) 0%,
+        rgba(64, 30, 56, 0.48) 55%,
+        rgba(125, 62, 58, 0.4) 100%
+      );
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 224, 200, 0.28);
+      box-shadow:
+        0 20px 60px rgba(10, 6, 22, 0.55),
+        0 0 50px rgba(242, 155, 102, 0.14),
+        inset 0 1px 0 rgba(255, 240, 228, 0.25);
+    }
+
+    .letter-card::-webkit-scrollbar {
+      width: 4px;
+    }
+    .letter-card::-webkit-scrollbar-thumb {
+      background: rgba(255, 214, 186, 0.3);
+      border-radius: 9999px;
+    }
+
+    .letter-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.16rem, 2.4vw, 1.4rem);
+      line-height: 1.76;
+      letter-spacing: 0.012em;
+      color: #fff4eb;
+      text-shadow: 0 1px 12px rgba(15, 8, 25, 0.4);
+    }
+
+    .letter-text p {
+      margin: 0 0 1.2rem 0;
+    }
+
+    .letter-text p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    /* Gentle fade-in-by-line animation */
+    .reveal-line {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-signoff {
+      font-style: italic;
+      font-size: clamp(1.36rem, 3vw, 1.7rem);
+      color: #ffd3ad;
+      text-align: center;
+      margin-top: 1.25rem !important;
+      text-shadow: 0 0 20px rgba(247, 168, 104, 0.45);
+    }
+
+    /* Subtle divider line with heart */
+    .card-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      opacity: 0.75;
+    }
+
+    .card-divider::before,
+    .card-divider::after {
+      content: "";
+      height: 1px;
+      width: 48px;
+      background: linear-gradient(90deg, transparent, rgba(255, 216, 186, 0.7), transparent);
+    }
+
+    /* =====================================================================
+       SLEEK SPOTIFY SONG BANNER
+       ===================================================================== */
+    .spotify-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-top: 1.65rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: 18px;
+      text-decoration: none;
+      color: #fff6f0;
+      background: linear-gradient(
+        135deg,
+        rgba(20, 14, 32, 0.52) 0%,
+        rgba(96, 44, 62, 0.4) 100%
+      );
+      border: 1px solid rgba(255, 218, 190, 0.24);
+      box-shadow: 0 8px 26px rgba(10, 6, 22, 0.35),
+                  inset 0 1px 0 rgba(255, 240, 228, 0.16);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+
+    .spotify-banner:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 214, 178, 0.62);
+      background: linear-gradient(
+        135deg,
+        rgba(34, 20, 48, 0.65) 0%,
+        rgba(128, 56, 68, 0.52) 100%
+      );
+      box-shadow: 0 12px 32px rgba(242, 155, 102, 0.24),
+                  inset 0 1px 0 rgba(255, 240, 228, 0.28);
+    }
+
+    .spotify-banner:active {
+      transform: scale(0.985);
+    }
+
+    .spotify-left {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-width: 0;
+    }
+
+    /* Pulsing mini-equalizer */
+    .eq-box {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: rgba(242, 166, 115, 0.18);
+      border: 1px solid rgba(255, 214, 186, 0.28);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+      padding-bottom: 10px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(to top, #ff9e7d, #ffd8a8);
+      animation: eqPulse 1.15s ease-in-out infinite alternate;
+    }
+
+    .eq-bar:nth-child(1) { height: 8px;  animation-delay: 0.0s; }
+    .eq-bar:nth-child(2) { height: 15px; animation-delay: 0.25s; }
+    .eq-bar:nth-child(3) { height: 11px; animation-delay: 0.5s; }
+
+    @keyframes eqPulse {
+      0%   { transform: scaleY(0.4); opacity: 0.65; }
+      100% { transform: scaleY(1.15); opacity: 1; }
+    }
+
+    .song-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .song-eyebrow {
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 211, 173, 0.8);
+      margin-bottom: 0.12rem;
+    }
+
+    .song-title {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #fff6f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      font-size: 0.76rem;
+      color: rgba(255, 232, 214, 0.68);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spotify-play-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #1ed760 0%, #16a34a 100%);
+      color: #0b1910;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(30, 215, 96, 0.35);
+      transition: transform 0.25s ease;
+    }
+
+    .spotify-banner:hover .spotify-play-btn {
+      transform: scale(1.08);
+    }
+
+    /* Footer controls */
+    .replay-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    .subtle-btn {
+      padding: 0.48rem 1.05rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 224, 200, 0.25);
+      background: rgba(25, 16, 38, 0.42);
+      backdrop-filter: blur(8px);
+      color: rgba(255, 238, 224, 0.88);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .subtle-btn:hover {
+      background: rgba(242, 166, 115, 0.24);
+      border-color: rgba(255, 224, 200, 0.55);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <!-- Soft ambient sunset glow -->
+  <div class="ambient-glow"></div>
+
+  <!-- Interactive Canvas for Stars, Bokeh, Bubbles, Glowing Hearts & Flapping Butterflies -->
+  <canvas id="magic-canvas"></canvas>
+
+  <!-- Initial State: Live Countdown + Centered Gift Prompt -->
+  <main id="intro-stage">
+    <div id="countdown-container" class="countdown-wrap" aria-live="polite">
+      <div class="countdown-label">Counting down to 2027</div>
+      <div class="countdown-grid" id="countdown-grid">
+        <div class="time-block">
+          <span class="time-value" id="cd-hours">00</span>
+          <span class="time-unit">hrs</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-block">
+          <span class="time-value" id="cd-minutes">00</span>
+          <span class="time-unit">min</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-block">
+          <span class="time-value" id="cd-seconds">00</span>
+          <span class="time-unit">sec</span>
+        </div>
+      </div>
+    </div>
+
+    <button id="open-present-btn" class="gift-btn" aria-label="Click me for a New Year's present">
+      <span class="sparkle-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L14.2 8.6L21 10.8L14.2 13L12 19.6L9.8 13L3 10.8L9.8 8.6L12 2Z" fill="#ffd9b3"/>
+        </svg>
+      </span>
+      <span>Click me for a New Year's present</span>
+      <span class="sparkle-icon" aria-hidden="true" style="animation-delay: 1.1s;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#ff9eb5">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </span>
+    </button>
+    <p class="mt-4 text-xs tracking-widest uppercase text-amber-100/60">
+      Tap anywhere after opening for more magic
+    </p>
+  </main>
+
+  <!-- Revealed State: Glassmorphic Romantic Card + Spotify Banner -->
+  <section id="letter-stage" aria-live="polite">
+    <article class="letter-card">
+      <div class="card-divider" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffb8c6">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+
+      <div class="letter-text">
+        <p>
+          <span class="reveal-line">The new year is only a few hours away, and somehow it already feels like I have lived a thousand years with you.</span>
+          <span class="reveal-line"> Your warmth is the one thing I miss the most, and your love is the one thing that never leaves me.</span>
+          <span class="reveal-line"> I long for you in the quiet bleed of every sunset, and I still find you in the sunshine the second it hits my face.</span>
+        </p>
+        <p>
+          <span class="reveal-line">I don't really know what the difference is between tangerines and oranges, only that you are whatever lives in the space between them.</span>
+          <span class="reveal-line"> I love you a lot.</span>
+          <span class="reveal-line"> I want another year with you, and a couple more after that, and when those are finally spent I will probably just ask for more.</span>
+          <span class="reveal-line"> I am here, always. Still longing, still loving you into whatever comes next.</span>
+        </p>
+        <p class="letter-signoff reveal-line">
+          Happy New Year.
+        </p>
+      </div>
+
+      <!-- Clickable Spotify Song Banner (easy to customize in the <script> below) -->
+      <a
+        id="spotify-link"
+        class="spotify-banner reveal-line"
+        href="https://open.spotify.com/track/4AyKPZ1b7lUlsAOb3aG6tC?si=hz5QSskPQS6_rsKDjYZLwg&utm_source=copy-link"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Listen to our song on Spotify"
+      >
+        <div class="spotify-left">
+          <div class="eq-box" aria-hidden="true">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+          <div class="song-meta">
+            <span class="song-eyebrow">A song for you</span>
+            <span class="song-title" id="song-title">Listen on Spotify</span>
+            <span class="song-artist" id="song-artist">Tap to play our track</span>
+          </div>
+        </div>
+        <div class="spotify-play-btn" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+      </a>
+    </article>
+
+    <!-- Subtle interactive buttons -->
+    <div class="replay-controls">
+      <button id="send-more-btn" class="subtle-btn">Send more hearts</button>
+      <button id="replay-btn" class="subtle-btn">Replay magic</button>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * =====================================================================
+     * EASY SPOTIFY CUSTOMIZATION
+     * Swap the title, artist, and Spotify track URL right here.
+     * =====================================================================
+     */
+    const SPOTIFY_SONG = {
+      title: 'Listen on Spotify',
+      artist: 'Tap to play our track',
+      url: 'https://open.spotify.com/track/4AyKPZ1b7lUlsAOb3aG6tC?si=hz5QSskPQS6_rsKDjYZLwg&utm_source=copy-link'
+    };
+
+    // Apply Spotify song config to the banner
+    document.getElementById('song-title').textContent = SPOTIFY_SONG.title;
+    document.getElementById('song-artist').textContent = SPOTIFY_SONG.artist;
+    document.getElementById('spotify-link').href = SPOTIFY_SONG.url;
+
+    /**
+     * =====================================================================
+     * LIVE COUNTDOWN TO JANUARY 1, 2027 12:00 AM
+     * =====================================================================
+     */
+    const targetMidnight = new Date('2027-01-01T00:00:00').getTime();
+    const countdownContainer = document.getElementById('countdown-container');
+    const cdHours = document.getElementById('cd-hours');
+    const cdMinutes = document.getElementById('cd-minutes');
+    const cdSeconds = document.getElementById('cd-seconds');
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = targetMidnight - now;
+
+      if (diff <= 0) {
+        countdownContainer.innerHTML =
+          '<div class="countdown-complete">Happy New Year, 2027</div>';
+        return;
+      }
+
+      const hrs = Math.floor(diff / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+      if (cdHours) cdHours.textContent = String(hrs).padStart(2, '0');
+      if (cdMinutes) cdMinutes.textContent = String(mins).padStart(2, '0');
+      if (cdSeconds) cdSeconds.textContent = String(secs).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    /**
+     * =====================================================================
+     * INTERACTIVE CANVAS CELEBRATION ENGINE
+     * Renders twinkling stars, soft bokeh, iridescent bubbles,
+     * glowing floating hearts, and wing-flapping butterflies.
+     * =====================================================================
+     */
+    const canvas = document.getElementById('magic-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const introStage = document.getElementById('intro-stage');
+    const letterStage = document.getElementById('letter-stage');
+    const openPresentBtn = document.getElementById('open-present-btn');
+    const sendMoreBtn = document.getElementById('send-more-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const revealLines = document.querySelectorAll('.reveal-line');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let revealed = false;
+    let stars = [];
+    let bokehLights = [];
+    let bubbles = [];
+    let hearts = [];
+    let butterflies = [];
+    let sparkles = [];
+
+    const rand = (min, max) => Math.random() * (max - min) + min;
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initBackdrop() {
+      stars = [];
+      const starCount = Math.min(Math.floor((width * height) / 14000), 90);
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: rand(0, width),
+          y: rand(0, height * 0.72),
+          r: rand(0.6, 1.8),
+          alpha: rand(0.25, 0.9),
+          speed: rand(0.008, 0.025),
+          phase: rand(0, Math.PI * 2)
+        });
+      }
+
+      bokehLights = [];
+      const bokehColors = [
+        'rgba(245, 178, 107, 0.14)',
+        'rgba(232, 128, 146, 0.12)',
+        'rgba(255, 224, 189, 0.1)',
+        'rgba(186, 130, 198, 0.1)'
+      ];
+      for (let i = 0; i < 16; i++) {
+        bokehLights.push({
+          x: rand(0, width),
+          y: rand(0, height),
+          r: rand(26, 72),
+          vx: rand(-0.18, 0.18),
+          vy: rand(-0.22, -0.05),
+          color: bokehColors[i % bokehColors.length]
+        });
+      }
+    }
+
+    function spawnBubble(x = rand(0, width), y = height + rand(15, 70), burst = false) {
+      bubbles.push({
+        x,
+        y,
+        r: rand(7, burst ? 24 : 20),
+        vy: burst ? rand(-2.8, -1.1) : rand(-1.4, -0.55),
+        vx: burst ? rand(-1.4, 1.4) : rand(-0.35, 0.35),
+        swayAmp: rand(0.4, 1.2),
+        swaySpeed: rand(0.015, 0.035),
+        phase: rand(0, Math.PI * 2),
+        alpha: rand(0.38, 0.78),
+        hueOffset: rand(0, 360)
+      });
+    }
+
+    function spawnHeart(x = rand(0, width), y = height + rand(10, 60), burst = false) {
+      const palette = [
+        { fill: '#ff8fa3', glow: 'rgba(255, 143, 163, 0.65)' },
+        { fill: '#ff9e7d', glow: 'rgba(255, 158, 125, 0.65)' },
+        { fill: '#ffd18a', glow: 'rgba(255, 209, 138, 0.65)' },
+        { fill: '#f7a1c4', glow: 'rgba(247, 161, 196, 0.6)' }
+      ];
+      const theme = palette[Math.floor(Math.random() * palette.length)];
+      hearts.push({
+        x,
+        y,
+        size: rand(10, burst ? 24 : 19),
+        vy: burst ? rand(-3.6, -1.4) : rand(-1.5, -0.65),
+        vx: burst ? rand(-2.4, 2.4) : rand(-0.3, 0.3),
+        swayAmp: rand(0.5, 1.4),
+        swaySpeed: rand(0.02, 0.04),
+        phase: rand(0, Math.PI * 2),
+        rot: rand(-0.35, 0.35),
+        alpha: rand(0.75, 1),
+        color: theme.fill,
+        glow: theme.glow,
+        fadeRate: burst ? rand(0.0022, 0.0045) : 0.0005
+      });
+    }
+
+    function spawnButterfly(x = null, y = null, burst = false) {
+      const fromLeft = Math.random() < 0.5;
+      const palette = [
+        { top: '#ffb37e', bottom: '#ff8fa3', glow: 'rgba(255, 179, 126, 0.55)' },
+        { top: '#ffd29d', bottom: '#f598b5', glow: 'rgba(255, 210, 157, 0.55)' },
+        { top: '#e2b5ff', bottom: '#ff9eb5', glow: 'rgba(226, 181, 255, 0.5)' },
+        { top: '#ff9e7d', bottom: '#ffc382', glow: 'rgba(255, 158, 125, 0.55)' }
+      ];
+      const theme = palette[Math.floor(Math.random() * palette.length)];
+      butterflies.push({
+        x: x !== null ? x : (fromLeft ? -30 : width + 30),
+        y: y !== null ? y : rand(height * 0.15, height * 0.85),
+        vx: burst ? rand(-2.2, 2.2) : (fromLeft ? rand(0.9, 1.8) : rand(-1.8, -0.9)),
+        vy: burst ? rand(-2.0, -0.6) : rand(-0.5, 0.35),
+        scale: rand(0.62, 1.05),
+        wingPhase: rand(0, Math.PI * 2),
+        wingSpeed: rand(0.22, 0.34),
+        curvePhase: rand(0, Math.PI * 2),
+        curveSpeed: rand(0.015, 0.03),
+        colorTop: theme.top,
+        colorBottom: theme.bottom,
+        glow: theme.glow,
+        alpha: 0.92
+      });
+    }
+
+    function spawnSparkle(x, y) {
+      sparkles.push({
+        x,
+        y,
+        r: rand(1.2, 3.2),
+        vx: rand(-2.2, 2.2),
+        vy: rand(-2.6, 1.2),
+        alpha: 1,
+        decay: rand(0.012, 0.025)
+      });
+    }
+
+    function launchCelebrationBurst(cx = width / 2, cy = height / 2, big = true) {
+      const heartCount = big ? 32 : 10;
+      const bubbleCount = big ? 28 : 8;
+      const butterflyCount = big ? 8 : 2;
+      const sparkleCount = big ? 45 : 16;
+
+      for (let i = 0; i < heartCount; i++) {
+        spawnHeart(cx + rand(-90, 90), cy + rand(-60, 60), true);
+      }
+      for (let i = 0; i < bubbleCount; i++) {
+        spawnBubble(cx + rand(-110, 110), cy + rand(-60, 80), true);
+      }
+      for (let i = 0; i < butterflyCount; i++) {
+        spawnButterfly(cx + rand(-60, 60), cy + rand(-40, 40), true);
+      }
+      for (let i = 0; i < sparkleCount; i++) {
+        spawnSparkle(cx + rand(-40, 40), cy + rand(-40, 40));
+      }
+    }
+
+    function drawHeart(x, y, size, color, glow, alpha, rotation) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = color;
+
+      const s = size * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.85);
+      ctx.bezierCurveTo(-s * 1.35, s * 0.05, -s * 1.25, -s * 1.15, 0, -s * 0.35);
+      ctx.bezierCurveTo(s * 1.25, -s * 1.15, s * 1.35, s * 0.05, 0, s * 0.85);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBubble(b, time) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.globalAlpha = b.alpha;
+
+      const grad = ctx.createRadialGradient(
+        -b.r * 0.3, -b.r * 0.3, b.r * 0.1,
+        0, 0, b.r
+      );
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
+      grad.addColorStop(0.55, `hsla(${(b.hueOffset + time * 0.04) % 360}, 85%, 82%, 0.12)`);
+      grad.addColorStop(1, 'rgba(255, 214, 196, 0.42)');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 240, 232, 0.52)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(-b.r * 0.32, -b.r * 0.32, b.r * 0.22, b.r * 0.12, -0.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawButterfly(bf) {
+      const flap = Math.sin(bf.wingPhase);
+      const wingScaleX = 0.25 + Math.abs(flap) * 0.75;
+      const angle = Math.atan2(bf.vy, bf.vx) + Math.PI / 2;
+
+      ctx.save();
+      ctx.translate(bf.x, bf.y);
+      ctx.rotate(angle * 0.35);
+      ctx.scale(bf.scale, bf.scale);
+      ctx.globalAlpha = bf.alpha;
+      ctx.shadowColor = bf.glow;
+      ctx.shadowBlur = 12;
+
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side * wingScaleX, 1);
+
+        ctx.fillStyle = bf.colorTop;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(14, -18, 28, -10, 20, 4);
+        ctx.bezierCurveTo(14, 10, 4, 6, 0, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = bf.colorBottom;
+        ctx.beginPath();
+        ctx.moveTo(0, 2);
+        ctx.bezierCurveTo(14, 4, 18, 18, 8, 20);
+        ctx.bezierCurveTo(2, 20, 0, 12, 0, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      ctx.fillStyle = '#fff1e6';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 1.8, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function animate(time) {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const s of stars) {
+        s.phase += s.speed;
+        const a = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255, 240, 224, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const bk of bokehLights) {
+        bk.x += bk.vx;
+        bk.y += bk.vy;
+        if (bk.y + bk.r < 0) { bk.y = height + bk.r; bk.x = rand(0, width); }
+        if (bk.x + bk.r < 0) bk.x = width + bk.r;
+        if (bk.x - bk.r > width) bk.x = -bk.r;
+
+        ctx.fillStyle = bk.color;
+        ctx.beginPath();
+        ctx.arc(bk.x, bk.y, bk.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (revealed) {
+        if (bubbles.length < 22 && Math.random() < 0.08) spawnBubble();
+        if (hearts.length < 18 && Math.random() < 0.06) spawnHeart();
+        if (butterflies.length < 7 && Math.random() < 0.015) spawnButterfly();
+      }
+
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.phase += b.swaySpeed;
+        b.x += b.vx + Math.sin(b.phase) * b.swayAmp;
+        b.y += b.vy;
+        b.vx *= 0.992;
+        if (b.vy < -1.1) b.vy *= 0.985;
+
+        drawBubble(b, time || 0);
+
+        if (b.y + b.r < -30 || b.x < -50 || b.x > width + 50) {
+          bubbles.splice(i, 1);
+        }
+      }
+
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.phase += h.swaySpeed;
+        h.x += h.vx + Math.sin(h.phase) * h.swayAmp;
+        h.y += h.vy;
+        h.vx *= 0.988;
+        if (h.vy < -1.4) h.vy *= 0.98;
+        h.alpha -= h.fadeRate;
+
+        drawHeart(h.x, h.y, h.size, h.color, h.glow, h.alpha, h.rot + Math.sin(h.phase) * 0.12);
+
+        if (h.alpha <= 0 || h.y + h.size < -40) {
+          hearts.splice(i, 1);
+        }
+      }
+
+      for (let i = butterflies.length - 1; i >= 0; i--) {
+        const bf = butterflies[i];
+        bf.wingPhase += bf.wingSpeed;
+        bf.curvePhase += bf.curveSpeed;
+        bf.x += bf.vx;
+        bf.y += bf.vy + Math.sin(bf.curvePhase) * 0.8;
+
+        drawButterfly(bf);
+
+        if (bf.x < -80 || bf.x > width + 80 || bf.y < -80 || bf.y > height + 80) {
+          butterflies.splice(i, 1);
+        }
+      }
+
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.03;
+        sp.alpha -= sp.decay;
+
+        ctx.fillStyle = `rgba(255, 224, 178, ${Math.max(0, sp.alpha)})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (sp.alpha <= 0) sparkles.splice(i, 1);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /**
+     * Staggered line-by-line fade-in for the letter + Spotify banner
+     */
+    function revealLetterLines() {
+      revealLines.forEach((el, idx) => {
+        el.classList.remove('visible');
+        setTimeout(() => {
+          el.classList.add('visible');
+        }, 450 + idx * 650);
+      });
+    }
+
+    function openPresent() {
+      if (revealed) return;
+      revealed = true;
+      introStage.classList.add('hidden-stage');
+      letterStage.classList.add('revealed');
+      launchCelebrationBurst(width / 2, height / 2, true);
+      revealLetterLines();
+    }
+
+    openPresentBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPresent();
+    });
+
+    sendMoreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      launchCelebrationBurst(width / 2, height * 0.55, false);
+    });
+
+    replayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      launchCelebrationBurst(width / 2, height / 2, true);
+      revealLetterLines();
+    });
+
+    // Click-to-bloom anywhere around the card after opening
+    document.addEventListener('click', (e) => {
+      if (!revealed) return;
+      if (e.target.closest('button') || e.target.closest('.letter-card')) return;
+      launchCelebrationBurst(e.clientX, e.clientY, false);
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initBackdrop();
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      initBackdrop();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
